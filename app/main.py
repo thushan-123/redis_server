@@ -10,12 +10,14 @@ def main():
     # server_socket = socket.create_server(("localhost", 6379), reuse_port=True)
     # server_socket.accept() # wait for client
 
-    host = "localhost"
+    host = "127.0.0.1"
     port = 6379
 
     server_socket = socket.create_server((host,port), reuse_port=True)
     
-    server_socket.accept()
+    conn, addr = server_socket.accept()
+    conn.sendall(b"+PONG\r\n")
+
 
 
 
