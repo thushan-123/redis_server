@@ -21,7 +21,7 @@ def wizard_decode(byte_str: bytes) -> list[str]:
 
     """
         *<number> is number of commands and arument
-        $<number> is represent length of cmd or Argument
+        $<number> is represent length of each cmd or Argument
     """
 
     size_string_list = len(string_list)
@@ -46,7 +46,7 @@ def wizard_decode(byte_str: bytes) -> list[str]:
 
 
 if __name__ == "__main__":
-    print(wizard_decode(b"*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n"))
+    print(wizard_decode(b"*1\r\n$4\r\nPING\r\n"))
 
 
 

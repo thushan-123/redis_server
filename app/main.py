@@ -1,5 +1,6 @@
 import socket
 import threading
+from . import DarkWizardEncodeDecode
 
 BUFFER_SIZE = 1024
 
@@ -11,16 +12,23 @@ def concurrent_users(client_socket:socket.socket):
 
             recived_cmd = client_socket.recv(BUFFER_SIZE)
 
-            # client set if not data    close to the client connection
+            # client set if not data  close to the client connection
             if not recived_cmd:
                 break
 
-            print(f"client send command : {recived_cmd}")
+            print(f"client send command : {DarkWizardEncodeDecode.wizard_decode(recived_cmd)}")
 
 
-            # handle client ping commnd
-            if recived_cmd.startswith(b"*1\r\n$4\r\nPING\r\n"):
+            # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
+            if "PING" == DarkWizardEncodeDecode.wizard_decode(recived_cmd)[0]:
                 client_socket.sendall(b"+PONG\r\n")
+            elif "ECHO" == DarkWizardEncodeDecode.wizard_decode(recived_cmd)[0].upper():
+
+                value: str = DarkWizardEncodeDecode.wizard_decode(recived_cmd)[1]
+                s: str= f"${len(value)}\r\n{value}\r\n"
+                print(f"response : {s}")
+                client_socket.sendall(s.encode())
+
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
 
