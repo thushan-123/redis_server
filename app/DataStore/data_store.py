@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
     db: DataStore = DataStore()
 
-    print(db.set_store("name","kamal"))
+    print(db.set_store("name1","kamal"))
 
     print(db.get_store("name1"))
     

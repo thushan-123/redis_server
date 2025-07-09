@@ -48,24 +48,35 @@ def concurrent_users(client_socket:socket.socket):
             elif "ECHO" == cmd_decode[0].upper():
                 if len(cmd_decode) > 1:
                     value: str = cmd_decode[1]
-                    k = str(DarkWizardEncodeDecode.wizard_encode([value]))
                     
-                    s = f"${len(value)}\r\n{value}\r\n"
-                    print(f"response : {k}")
+                    res: bytes = DarkWizardEncodeDecode.wizard_encode([value])
+                    # s = f"${len(value)}\r\n{value}\r\n"
+
+                    print(f"response : {res}")
 
 
-                    client_socket.sendall(k.encode())
+                    client_socket.sendall(res)
                 else:
-                    client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")       
-            elif "SET" == cmd_decode[0]:
-                 # set cmd has 2 arguments  key and value   ->  SET name1 thush
-                 if len(cmd_decode) == 3:
-                    status :str = db_cash.set_store(str(cmd_decode[0]), str(cmd_decode[2]))
-                    if status == "OK":
-                         client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([status]))
-                    else:
-                        client_socket.sendall(b"-ERR unknown command\r\n")
+                    client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")     
+
+            elif "SET" == cmd_decode[0].upper():
                  
+                 # set cmd has 2 arguments  key and value   ->  SET name1 thush
+                if len(cmd_decode) == 3:
+                    status :str = db_cash.set_store(str(cmd_decode[1]), str(cmd_decode[2]))
+
+                    if status == "OK":
+                         client_socket.sendall(b"+OK\r\n")
+                else:
+                    client_socket.sendall(b"-ERR unknown command\r\n")
+
+            elif "GET" == cmd_decode[0].upper():
+                if len(cmd_decode) == 2:
+                    data = db_cash.get_store(str(cmd_decode[1]))
+                    print("data", data)
+                    client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([data]))
+                elif len(cmd_decode) == 1:
+                    client_socket.sendall(b"$-1\r\n")
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
 
