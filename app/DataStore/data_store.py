@@ -10,11 +10,14 @@ class DataStore():
     def get_store(self,search_key) -> str:
         with self.lock:
             for key,data in self.key_map_store.items():
-                if (key == search_key and data['exp'] > (time.time()*1000)) or (key == search_key and data['exp'] is None):
+                if (key == search_key and data['exp'] is not None):
+                    if (key == search_key and data['exp'] > (time.time()*1000)):
+                        return data['value']
+                    else:
+                        del self.key_map_store[key]
+                        break
+                elif key == search_key and data['exp'] is None:
                     return data['value']
-                else:
-                    del self.key_map_store[key]
-                    break
             return None
 
     def set_store(self, key, value, exp=None) -> str:
