@@ -2,20 +2,16 @@
 
 #   ["ECHO","hey"]  *2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n
 
-# def wizard_encode (arr_data: list) -> str:
-    
-#     # check size of length
-#     #arr_data_size: int = len(arr_data)
+def wizard_dir_encode (arr_data: list) -> str:
 
-#     encoded_str: str = f"*{len(arr_data)}\r\n"
+    encoded_str: str = f"*{len(arr_data)}\r\n"
 
-#     # $4\r\nECHO\r\n
-#     for item in arr_data:
-#         if not isinstance(item, str):
-#             item =str(item)
-#         encoded_str.join(f"${len(item)}\r\n{item}")
+    for item in arr_data:
+        if not isinstance(item, str):
+            item =str(item)
+        encoded_str+= f"${len(item)}\r\n{item}\r\n"
 
-#     return encoded_str
+    return encoded_str.encode()
 
 def wizard_encode(arr_data: list) -> bytes:
 
@@ -28,7 +24,7 @@ def wizard_encode(arr_data: list) -> bytes:
     return encoded_str.encode()
 
 if __name__ == "__main__":
-    print(wizard_encode(["ECHO"]))
+    print(wizard_dir_encode(["dir","/tmp/redis-files"]))
 
     if b"*2\r\n$4\r\nECHO\r\n$3\r\nhey\r\n" == wizard_encode(["ECHO","hey"]):
         print("ok")

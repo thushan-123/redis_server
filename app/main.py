@@ -3,6 +3,8 @@ import threading
 import sys
 import signal
 import time
+import argparse
+from typing import Dict,List,Optional
 
 
 from . import DarkWizardEncodeDecode
@@ -10,10 +12,18 @@ from . import DataStore
 
 BUFFER_SIZE = 1024
 
+FILE_PATH = "/tmp/redis-files"
+DUMP_DB = "dump.rdb"
+
 def signal_to_terminate(sig ,frame):
     #print(f"Terminate the program {sig}")
     sys.exit(0)
 
+def handle_config(args:List[str]) -> bytes:
+    if len(args) < 1:
+        return b"-ERR wrong number of arg for CONFIG cmd\r\n"
+    
+    if args[0].upper() == "GET" and args[1].lower() == "dir":
 
 # SIGINT  -> ctrl + c
 
@@ -21,6 +31,8 @@ signal.signal(signal.SIGINT,signal_to_terminate)    # attach to signal
 
 # create the datasource object
 db_cash: DataStore.DataStore = DataStore.DataStore()
+
+
 
 
 
