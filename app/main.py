@@ -10,7 +10,7 @@ from . import DataStore
 BUFFER_SIZE = 1024
 
 def signal_to_terminate(sig ,frame):
-    print(f"Terminate the program {sig}")
+    #print(f"Terminate the program {sig}")
     sys.exit(0)
 
 
@@ -19,7 +19,8 @@ def signal_to_terminate(sig ,frame):
 signal.signal(signal.SIGINT,signal_to_terminate)    # attach to signal
 
 # create the datasource object
-db: DataStore = DataStore()
+db_cash: DataStore.DataStore = DataStore.DataStore()
+
 
 
 # The SET command is used to set a key to a value. The GET command is used to retrieve the value of a key
@@ -47,19 +48,24 @@ def concurrent_users(client_socket:socket.socket):
             elif "ECHO" == cmd_decode[0].upper():
                 if len(cmd_decode) > 1:
                     value: str = cmd_decode[1]
-                    k: bytes = DarkWizardEncodeDecode.wizard_encode([value])
+                    k = str(DarkWizardEncodeDecode.wizard_encode([value]))
+                    
+                    s = f"${len(value)}\r\n{value}\r\n"
                     print(f"response : {k}")
 
-                    s = f"${len(value)}\r\n{value}\r\n"
 
-                    client_socket.sendall(s.encode())
+                    client_socket.sendall(k.encode())
                 else:
                     client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")       
             elif "SET" == cmd_decode[0]:
                  # set cmd has 2 arguments  key and value   ->  SET name1 thush
-                #  if len(cmd_decode) == 3:
-                     
-                 pass
+                 if len(cmd_decode) == 3:
+                    status :str = db_cash.set_store(str(cmd_decode[0]), str(cmd_decode[2]))
+                    if status == "OK":
+                         client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([status]))
+                    else:
+                        client_socket.sendall(b"-ERR unknown command\r\n")
+                 
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
 
