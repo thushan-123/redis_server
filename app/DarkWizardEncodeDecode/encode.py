@@ -12,7 +12,7 @@ def wizard_encode (arr_data: list) -> bytes:
     # $4\r\nECHO\r\n
     for x in arr_data:
         l: int = len(x)
-        encoded_str += f"${l}\r\n{x}\r\n"
+        encoded_str += f"*{l}\r\n{x}\r\n"
 
     return encoded_str.encode()
 
