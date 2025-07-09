@@ -2,6 +2,7 @@ import socket
 import threading
 import sys
 import signal
+import time
 
 
 from . import DarkWizardEncodeDecode
@@ -61,12 +62,24 @@ def concurrent_users(client_socket:socket.socket):
 
             elif "SET" == cmd_decode[0].upper():
                  
-                 # set cmd has 2 arguments  key and value   ->  SET name1 thush
+                # set cmd has 2 arguments  key and value   ->  SET name1 thush
                 if len(cmd_decode) == 3:
                     status :str = db_cash.set_store(str(cmd_decode[1]), str(cmd_decode[2]))
 
                     if status == "OK":
                          client_socket.sendall(b"+OK\r\n")
+                elif len(cmd_decode) == 5:
+                    if "PX" == cmd_decode[3].upper():
+                        try:
+                            current_time = time.time() * 1000    # conver to mili seconds
+                            exp_time = current_time + float(cmd_decode[4])
+                            status: str = db_cash.set_store(str(cmd_decode[1]),str(cmd_decode[2]),exp=exp_time)
+                            if status == "OK":
+                                client_socket.sendall(b"+OK\r\n")
+                        except Exception as e:
+                            print("SET cmd PX error : " + e)
+                            client_socket.sendall(b"-ERR PX value is not an integer\r\n")
+
                 else:
                     client_socket.sendall(b"-ERR unknown command\r\n")
 
@@ -74,7 +87,10 @@ def concurrent_users(client_socket:socket.socket):
                 if len(cmd_decode) == 2:
                     data = db_cash.get_store(str(cmd_decode[1]))
                     print("data", data)
-                    client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([data]))
+                    if data is not None:
+                        client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([data]))
+                    else:
+                        client_socket.sendall(b"$-1\r\n")
                 elif len(cmd_decode) == 1:
                     client_socket.sendall(b"$-1\r\n")
             else:
