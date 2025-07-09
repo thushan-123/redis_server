@@ -17,6 +17,10 @@ def signal_to_terminate(sig ,frame):
 
 signal.signal(signal.SIGINT,signal_to_terminate)    # attach to signal
 
+
+
+# The SET command is used to set a key to a value. The GET command is used to retrieve the value of a key
+
 def concurrent_users(client_socket:socket.socket):
 
     try:
@@ -48,7 +52,9 @@ def concurrent_users(client_socket:socket.socket):
                     client_socket.sendall(s.encode())
                 else:
                     client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")       
-
+            elif "SET" == cmd_decode[0]:
+                 # set cmd has 2 arguments  key and value   ->  SET name1 thush
+                 pass
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
 
