@@ -1,8 +1,21 @@
 import socket
 import threading
+import sys
+import signal
+
+
 from . import DarkWizardEncodeDecode
 
 BUFFER_SIZE = 1024
+
+def signal_to_terminate(sig ,frame):
+    print(f"Terminate the program {sig}")
+    sys.exit(0)
+
+
+# SIGINT  -> ctrl + c
+
+signal.signal(signal.SIGINT,signal_to_terminate)    # attach to signal
 
 def concurrent_users(client_socket:socket.socket):
 
