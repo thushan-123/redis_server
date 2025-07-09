@@ -18,19 +18,23 @@ def concurrent_users(client_socket:socket.socket):
 
             print(f"client send command : {DarkWizardEncodeDecode.wizard_decode(recived_cmd)}")
 
-            decode_cmd : str = DarkWizardEncodeDecode.wizard_decode(recived_cmd)[0]
+            cmd_decode: list = DarkWizardEncodeDecode.wizard_decode(recived_cmd)
+
             # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
-            if "PING" == decode_cmd:
+            if "PING" == cmd_decode[0].upper():
                 client_socket.sendall(b"+PONG\r\n")
 
-            elif "ECHO" == decode_cmd.upper():
-                value: str =decode_cmd[1]
-                
-                s: str= f"${len(value)}\r\n{value}\r\n"
-                
-                print(f"response : {s}")
+            elif "ECHO" == cmd_decode[0].upper():
+                if len(cmd_decode) > 1:
+                    value: str = cmd_decode[1]
+                    k: bytes = DarkWizardEncodeDecode.wizard_encode([value])
+                    print(f"response : {k}")
 
-                client_socket.sendall(s.encode())
+                    s = f"${len(value)}\r\n{value}\r\n"
+
+                    client_socket.sendall(s.encode())
+                else:
+                    client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")       
 
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")

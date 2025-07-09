@@ -42,7 +42,7 @@ def wizard_decode(byte_str: bytes) -> list[str]:
     if num_of_words == len(output_list):
         return output_list
     else:
-        return []
+        return [""]
 
 
 if __name__ == "__main__":
