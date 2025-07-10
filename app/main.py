@@ -100,8 +100,8 @@ def concurrent_users(client_socket:socket.socket):
                 elif len(cmd_decode) == 1:
                     client_socket.sendall(b"$-1\r\n")
             elif "CONFIG" == cmd_decode[0].upper():
-                rdb_file_config: RDBFileConfig = RDBFileConfig([])
-                re = rdb_file_config.handle_config(cmd_decode[1:],FILE_PATH,DUMP_DB)
+                rdb_file_config: RDBFileConfig = RDBFileConfig([cmd_decode[1],cmd_decode[2]])
+                re = rdb_file_config.handle_config(FILE_PATH,DUMP_DB)
                 client_socket.sendall(re)
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
