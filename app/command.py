@@ -20,18 +20,16 @@ class PingCmd:
 
 class EchoCmd:
     def __init__(self, lst:list):
-        self.list = list
+        self.list = lst
 
     def echo(self) -> bytes:
         if len(self.list) > 1:
             value: str = self.list[1]
                     
             res: bytes = wizard_encode([value])
-                    # s = f"${len(value)}\r\n{value}\r\n"
+            # s = f"${len(value)}\r\n{value}\r\n"
 
-            print(f"response : {res}")
-
-
-            client_socket.sendall(res)
+            #print(f"response : {res}")
+            return res
         else:
-            client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")
+            return b"-ERR wrong number of arguments for 'echo' command\r\n"

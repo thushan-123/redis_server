@@ -9,7 +9,7 @@ from typing import Dict,List,Optional
 
 from .DarkWizardEncodeDecode import wizard_decode,wizard_encode,wizard_dir_encode
 from .DataStore import DataStore
-from .command import PingCmd
+from .command import PingCmd, EchoCmd
 from .RDBFileConfig import RDBFileConfig
 
 BUFFER_SIZE = 1024
@@ -50,23 +50,26 @@ def concurrent_users(client_socket:socket.socket):
 
             # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
             if "PING" == cmd_decode[0].upper():
+
                 pingCmd: PingCmd = PingCmd()
                 client_socket.sendall(pingCmd.ping())
-                # client_socket.sendall(b"+PONG\r\n")
+                
 
             elif "ECHO" == cmd_decode[0].upper():
-                if len(cmd_decode) > 1:
-                    value: str = cmd_decode[1]
+                echoCmd: EchoCmd = EchoCmd(cmd_decode)
+                client_socket.sendall(echoCmd.echo())
+                # if len(cmd_decode) > 1:
+                #     value: str = cmd_decode[1]
                     
-                    res: bytes = wizard_encode([value])
-                    # s = f"${len(value)}\r\n{value}\r\n"
+                #     res: bytes = wizard_encode([value])
+                #     # s = f"${len(value)}\r\n{value}\r\n"
 
-                    print(f"response : {res}")
+                #     print(f"response : {res}")
 
 
-                    client_socket.sendall(res)
-                else:
-                    client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")     
+                #     client_socket.sendall(res)
+                # else:
+                #     client_socket.sendall(b"-ERR wrong number of arguments for 'echo' command\r\n")     
 
             elif "SET" == cmd_decode[0].upper():
                  
