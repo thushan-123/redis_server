@@ -9,7 +9,7 @@ from typing import Dict,List,Optional
 
 from .DarkWizardEncodeDecode import wizard_decode,wizard_encode,wizard_dir_encode
 from .DataStore import DataStore
-
+from .command import PingCmd
 from .RDBFileConfig import RDBFileConfig
 
 BUFFER_SIZE = 1024
@@ -50,7 +50,9 @@ def concurrent_users(client_socket:socket.socket):
 
             # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
             if "PING" == cmd_decode[0].upper():
-                client_socket.sendall(b"+PONG\r\n")
+                pingCmd: PingCmd = PingCmd()
+                client_socket.sendall(pingCmd.ping())
+                # client_socket.sendall(b"+PONG\r\n")
 
             elif "ECHO" == cmd_decode[0].upper():
                 if len(cmd_decode) > 1:
