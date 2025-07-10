@@ -7,8 +7,10 @@ import argparse
 from typing import Dict,List,Optional
 
 
-from . import DarkWizardEncodeDecode
-from . import DataStore
+from .DarkWizardEncodeDecode import wizard_decode,wizard_encode,wizard_dir_encode
+from .DataStore import DataStore
+
+from .RDBFileConfig import RDBFileConfig
 
 BUFFER_SIZE = 1024
 
@@ -19,21 +21,13 @@ def signal_to_terminate(sig ,frame):
     #print(f"Terminate the program {sig}")
     sys.exit(0)
 
-def handle_config(args:List[str]) -> bytes:
-    if len(args) < 1:
-        return b"-ERR wrong number of arg for CONFIG cmd\r\n"
-    
-    if args[0].upper() == "GET" and args[1].lower() == "dir":
 
 # SIGINT  -> ctrl + c
 
 signal.signal(signal.SIGINT,signal_to_terminate)    # attach to signal
 
 # create the datasource object
-db_cash: DataStore.DataStore = DataStore.DataStore()
-
-
-
+db_cash: DataStore = DataStore()
 
 
 # The SET command is used to set a key to a value. The GET command is used to retrieve the value of a key
@@ -50,9 +44,9 @@ def concurrent_users(client_socket:socket.socket):
             if not recived_cmd:
                 break
 
-            print(f"client send command : {DarkWizardEncodeDecode.wizard_decode(recived_cmd)}")
+            print(f"client send command : {wizard_decode(recived_cmd)}")
 
-            cmd_decode: list = DarkWizardEncodeDecode.wizard_decode(recived_cmd)
+            cmd_decode: list = wizard_decode(recived_cmd)
 
             # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
             if "PING" == cmd_decode[0].upper():
@@ -62,7 +56,7 @@ def concurrent_users(client_socket:socket.socket):
                 if len(cmd_decode) > 1:
                     value: str = cmd_decode[1]
                     
-                    res: bytes = DarkWizardEncodeDecode.wizard_encode([value])
+                    res: bytes = wizard_encode([value])
                     # s = f"${len(value)}\r\n{value}\r\n"
 
                     print(f"response : {res}")
@@ -100,11 +94,15 @@ def concurrent_users(client_socket:socket.socket):
                     data = db_cash.get_store(str(cmd_decode[1]))
                     print("data", data)
                     if data is not None:
-                        client_socket.sendall(DarkWizardEncodeDecode.wizard_encode([data]))
+                        client_socket.sendall(wizard_encode([data]))
                     else:
                         client_socket.sendall(b"$-1\r\n")
                 elif len(cmd_decode) == 1:
                     client_socket.sendall(b"$-1\r\n")
+            elif "CONFIG" == cmd_decode[0].upper():
+                rdb_file_config: RDBFileConfig = RDBFileConfig([])
+                re = rdb_file_config.handle_config(cmd_decode[1:],FILE_PATH,DUMP_DB)
+                client_socket.sendall(re)
             else:
                 client_socket.sendall(b"-ERR unknown command\r\n")
 
