@@ -135,7 +135,14 @@ def main():
 
         threading.Thread(target=concurrent_users, args=(conn,), daemon=True).start()
 
-         
+
+
+pass_arg =argparse.ArgumentParser(description= "Snich Server")
+pass_arg.add_argument("--dir", type=str, default=FILE_PATH, help="Directory to store the rdb file")
+pass_arg.add_argument("--dbfilename", type=str, default=DUMP_DB, help="Name of the rdb file")
 
 if __name__ == "__main__":
+    args = pass_arg.parse_args()
+    FILE_PATH = args.dir
+    DUMP_DB = args.dbfilename
     main()
