@@ -29,9 +29,9 @@ signal.signal(signal.SIGINT,signal_to_terminate)
 def concurrent_users(client_socket:socket.socket):
 
     try:
-        
+        db_cash: DataStore = DataStore()
         while True:
-
+            
             try:
                 recived_cmd = client_socket.recv(BUFFER_SIZE)
                 # client set if not data  close to the client connection
@@ -42,7 +42,6 @@ def concurrent_users(client_socket:socket.socket):
 
                 cmd_decode: list = wizard_decode(recived_cmd)
 
-                db_cash: DataStore = DataStore()
 
                 # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
                 if "PING" == cmd_decode[0].upper():
@@ -70,7 +69,8 @@ def concurrent_users(client_socket:socket.socket):
                 
                 elif "KEYS" == cmd_decode[0].upper() and len(cmd_decode) == 2:
                     key_cmd: KeyCmd = KeyCmd(db_cash)
-                    result: bytes = key_cmd.get_key(str(cmd_decode[0]))
+                    result: bytes = key_cmd.get_key(str(cmd_decode[1]))
+                    client_socket.sendall(result)
                 else:
                     client_socket.sendall(b"-ERR unknown command\r\n")
             except Exception as e:

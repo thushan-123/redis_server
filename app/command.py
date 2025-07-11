@@ -93,8 +93,13 @@ class KeyCmd:
 
     def get_key(self,key_expression:str) -> bytes:
          
-         lst: list = self.data_store.search_key(key_expression)
-         return wizard_dir_encode(lst)
-              
+        try:
+            lst: list = self.data_store.search_key(key_expression)
+            if len(lst) > 0:
+                return wizard_dir_encode(lst)
+            else:
+                return b"$-1\r\n"
+        except Exception as e:
+            return b"-ERR invalid pattern\r\n"
 
     

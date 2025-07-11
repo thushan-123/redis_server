@@ -29,7 +29,8 @@ class DataStore():
             return "OK"
         
     def search_key(self,pattern: str,get_key_valus: bool = False) -> list:
-        reg_x = re.compile(self.pattern)
+        safe_pattern = re.escape(pattern).replace(r'\*', '.*').replace(r'\?', '.')
+        reg_x = re.compile(f"^{safe_pattern}$")
         key_list: list = []
         with self.lock:
             for key,data in self.key_map_store.items():
@@ -39,6 +40,7 @@ class DataStore():
                             key_list.append(key)
                         else:
                             key_list.append([key,data])
+        return key_list
                     
 
     
