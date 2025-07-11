@@ -1,5 +1,8 @@
 import threading
 import time
+import re
+
+
 
 class DataStore():
     
@@ -24,6 +27,20 @@ class DataStore():
         with self.lock:
             self.key_map_store[key] = {'value': value, 'exp': exp}
             return "OK"
+        
+    def search_key(self,pattern: str,get_key_valus: bool = False) -> list:
+        reg_x = re.compile(self.pattern)
+        key_list: list = []
+        with self.lock:
+            for key,data in self.key_map_store.items():
+                if reg_x.search(key):
+                    if data["exp"] is None or (data["exp"] > (time.time())*1000):
+                        if not get_key_valus:
+                            key_list.append(key)
+                        else:
+                            key_list.append([key,data])
+                    
+
     
 
 if __name__ == "__main__":

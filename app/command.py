@@ -39,10 +39,11 @@ class EchoCmd:
 
 class SetGetCmd:
         
-        db_cash: DataStore = DataStore()
+        # db_cash: DataStore = DataStore()
 
-        def __init__(self,lst: list):
+        def __init__(self,lst: list, db_cash:DataStore):
             self.lst = lst
+            self.db_cash = db_cash
                
         
         def set(self) -> bytes:
@@ -84,5 +85,16 @@ class SetGetCmd:
             elif len(self.lst) == 1:
                 return b"$-1\r\n"
             
+
+class KeyCmd: 
+
+    def __init__(self,data_store:DataStore):
+         self.data_store = data_store
+
+    def get_key(self,key_expression:str) -> bytes:
+         
+         lst: list = self.data_store.search_key(key_expression)
+         return wizard_dir_encode(lst)
+              
 
     

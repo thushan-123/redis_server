@@ -9,7 +9,7 @@ from typing import Dict,List,Optional
 
 from .DarkWizardEncodeDecode import wizard_decode,wizard_encode,wizard_dir_encode
 from .DataStore import DataStore
-from .command import PingCmd, EchoCmd, SetGetCmd
+from .command import PingCmd, EchoCmd, SetGetCmd, KeyCmd
 from .RDBFileConfig import RDBFileConfig
 
 BUFFER_SIZE = 1024
@@ -34,7 +34,6 @@ def concurrent_users(client_socket:socket.socket):
 
             try:
                 recived_cmd = client_socket.recv(BUFFER_SIZE)
-
                 # client set if not data  close to the client connection
                 if not recived_cmd:
                     break
@@ -42,6 +41,8 @@ def concurrent_users(client_socket:socket.socket):
                 print(f"client send command : {wizard_decode(recived_cmd)}")
 
                 cmd_decode: list = wizard_decode(recived_cmd)
+
+                db_cash: DataStore = DataStore()
 
                 # handle client ping commnd   b"*1\r\n$4\r\nPING\r\n"
                 if "PING" == cmd_decode[0].upper():
@@ -56,7 +57,7 @@ def concurrent_users(client_socket:socket.socket):
                     client_socket.sendall(echoCmd.echo())    
 
                 elif "SET" == cmd_decode[0].upper() or "GET" == cmd_decode[0].upper():
-                    cmd: SetGetCmd = SetGetCmd(cmd_decode)
+                    cmd: SetGetCmd = SetGetCmd(cmd_decode, db_cash)
                     if "SET" == cmd_decode[0].upper():
                         client_socket.sendall(cmd.set())
                     else:
@@ -66,6 +67,10 @@ def concurrent_users(client_socket:socket.socket):
                     rdb_file_config: RDBFileConfig = RDBFileConfig([cmd_decode[1],cmd_decode[2]])
                     re = rdb_file_config.handle_config(FILE_PATH,DUMP_DB)
                     client_socket.sendall(re)
+                
+                elif "KEYS" == cmd_decode[0].upper() and len(cmd_decode) == 2:
+                    key_cmd: KeyCmd = KeyCmd(db_cash)
+                    result: bytes = key_cmd.get_key(str(cmd_decode[0]))
                 else:
                     client_socket.sendall(b"-ERR unknown command\r\n")
             except Exception as e:
